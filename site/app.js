@@ -132,7 +132,7 @@ function comingView(s) {
       ...(found.length ? found : [el('div', { className: 'quiet', textContent: 'No bogey run.' })])));
   };
   return [el('p', { className: 'quiet', textContent: 'The next few days only.' }),
-    list(fixtures, card, 'No fixtures listed. The list is updated on Tuesdays and Fridays.')];
+    list(fixtures, card, 'No upcoming fixtures in the last update. Run the update again to get the next few days.')];
 }
 
 function route() {

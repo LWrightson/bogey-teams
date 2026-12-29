@@ -9,7 +9,7 @@
 - Leagues: the top tier in France, Scotland, Netherlands, Italy and Spain; England’s top four tiers.
 - All pairings ranked by winless matches or time, with the **last win date** prominent.
 - Filters: league, venue, minimum, current rivals.
-- Team page (current and past bogeys, longest gaps), “coming up” fixtures, weekly update.
+- Team page (current and past bogeys, longest gaps), “coming up” fixtures, updates run by hand.
 
 **Not in v1:** domestic cups, play-offs and European ties (see DATA-CHECK.md), other lower divisions, live scores, accounts, app. **Later:** a European table with cross-country pairs (5+ meetings).
 
@@ -19,7 +19,7 @@
 2. Five pairings I choose match an independent source.
 3. Filters and team pages give correct results.
 4. The main table shows each last win date, if any.
-5. The weekly update runs unaided and shows its date.
+5. An update run by hand brings in new results, and the page shows its date.
 6. It works on a phone without sideways scrolling.
 7. It shows the source credits in SOURCES.md.
 

@@ -11,7 +11,7 @@ Needs Python 3, nothing else.
 python3 build.py --download
 ```
 
-Then open `site/index.html`. Result files go in `raw/` and the summary in `site/data.js`; neither is committed.
+Run the same command again whenever you want new results and fixtures. Then open `site/index.html`. Result files go in `raw/` and the summary in `site/data.js`; neither is committed.
 
 Read "Reuse terms" in [DATA-CHECK.md](DATA-CHECK.md) before downloading or publishing.
 
