@@ -6,6 +6,8 @@ let shown = PAGE;
 const $ = id => document.getElementById(id);
 const name = i => D.teams[i][0];
 const division = i => D.teams[i][1];
+const country = i => D.teams[i][2];
+const COUNTRIES = [...new Set(Object.values(D ? D.divisions : {}).map(d => d[0]))];
 
 function el(tag, attrs = {}, ...children) {
   const node = Object.assign(document.createElement(tag), attrs);
@@ -61,7 +63,9 @@ const settings = () => ({
   sort: $('sort').value, rivals: $('rivals').checked,
 });
 
-const inLeague = (team, league) => !league || (league === 'none' ? !division(team) : division(team) === league);
+// The league filter is '', a country ('c:France') or a division code.
+const inLeague = (team, league) => !league ||
+  (league.startsWith('c:') ? country(team) === league.slice(2) : division(team) === league);
 const isRival = (a, b) => division(a) !== null && division(a) === division(b);
 
 function list(rows, render, empty) {
@@ -95,7 +99,9 @@ function teamView(team, s) {
   const stretch = (opponent, length, detail) => el('li', {},
     el('div', {}, el('div', {}, teamLink(opponent)), el('div', { className: 'quiet', textContent: detail })),
     el('div', { className: 'run' }, el('b', { textContent: length }), 'matches'));
-  const where = division(team) ? D.divisions[division(team)] : 'Not in the top four tiers now';
+  const where = division(team)
+    ? D.divisions[division(team)].join(' · ')
+    : `${country(team)} · not in a division covered here now`;
   return [
     el('h2', { textContent: name(team) }), el('p', { className: 'quiet', textContent: where }),
     el('h2', { textContent: 'Current bogey teams' }), list(bogeys, currentRow, 'None with these filters.'),
@@ -109,7 +115,8 @@ function teamView(team, s) {
 }
 
 function comingView(s) {
-  const fixtures = D.fixtures.filter(f => f[0] >= today() && (!s.league || f[2] === s.league));
+  const fixtures = D.fixtures.filter(f => f[0] >= today() && (!s.league || f[2] === s.league ||
+    s.league === 'c:' + D.divisions[f[2]][0]));
   const runs = (view, a, b) => D.views[view].current.find(r => r[0] === a && r[1] === b && r[2] >= s.minimum);
   const notes = ([, , , home, away]) => [
     [runs('all', home, away), home, away, ''], [runs('home', home, away), home, away, ' at home'],
@@ -120,7 +127,7 @@ function comingView(s) {
   const card = f => {
     const found = notes(f);
     return el('li', {}, el('div', {},
-      el('div', { className: 'quiet', textContent: `${date(f[0])} ${f[1]} · ${D.divisions[f[2]]}` }),
+      el('div', { className: 'quiet', textContent: `${date(f[0])} ${f[1]} · ${D.divisions[f[2]].join(' ')}` }),
       el('div', {}, teamLink(f[3]), ' v ', teamLink(f[4])),
       ...(found.length ? found : [el('div', { className: 'quiet', textContent: 'No bogey run.' })])));
   };
@@ -155,10 +162,15 @@ function render() {
 
 function start() {
   $('updated').textContent = `Updated ${date(D.built)}. Results up to ${date(D.resultsTo)}.`;
-  $('team').append(...D.teams.map(t => el('option', { value: t[0], textContent: t[0] }))
-    .sort((a, b) => a.value.localeCompare(b.value)));
-  $('league').append(...Object.entries(D.divisions).map(([value, textContent]) => el('option', { value, textContent })),
-    el('option', { value: 'none', textContent: 'No longer in these four' }));
+  const option = (value, textContent) => el('option', { value, textContent });
+  const group = (label, options) => el('optgroup', { label }, ...options);
+  $('team').append(...COUNTRIES.map(c => group(c, D.teams.filter(t => t[2] === c)
+    .map(t => t[0]).sort((a, b) => a.localeCompare(b)).map(n => option(n, n)))));
+  $('league').append(...COUNTRIES.map(c => {
+    const leagues = Object.entries(D.divisions).filter(([, d]) => d[0] === c);
+    return group(c, [option('c:' + c, `${c}: all clubs`),
+      ...leagues.map(([code, d]) => option(code, `${d[1]} now`))]);
+  }));
   for (let n = 3; n <= 30; n++) $('minimum').append(el('option', { value: n, textContent: `${n} matches`, selected: n === 6 }));
   $('filters').addEventListener('change', event => {
     shown = PAGE;

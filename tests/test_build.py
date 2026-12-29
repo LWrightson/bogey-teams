@@ -48,11 +48,17 @@ class Files(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             raw = pathlib.Path(folder)
             header = "Div,Date,HomeTeam,AwayTeam,FTHG,FTAG\n"
-            for season in range(build.FIRST_SEASON, 1995):
-                for div in build.DIVISIONS:
-                    (raw / build.file_name(div, season)).write_text(header + f"{div},14/08/93,A,B,1,0\n")
+            for div, (country, _, first) in build.DIVISIONS.items():
+                for season in range(first, 1995):
+                    row = f"{div},14/08/93,{country} A,{country} B,1,0\n"
+                    (raw / build.file_name(div, season)).write_text(header + row)
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 build.load(raw, D(1995, 3, 1))
+
+    def test_full_season_sizes(self):
+        self.assertEqual(build.season_size("E0", 20), 380)
+        self.assertEqual(build.season_size("SC0", 10), 180)
+        self.assertEqual(build.season_size("SC0", 12), 228)
 
     def test_download_rejects_a_page_that_is_not_results(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -22,9 +22,9 @@ def main(path):
     with open(path, encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
             if row["Division"] in build.DIVISIONS:
-                match = key(dt.date.fromisoformat(row["MatchDate"]), row["HomeTeam"], row["AwayTeam"])
+                match = key(dt.date.fromisoformat(row["MatchDate"]), build.team(row["HomeTeam"]), build.team(row["AwayTeam"]))
                 other[match] = (int(float(row["FTHome"])), int(float(row["FTAway"])))
-    matches, _ = build.load(build.ROOT / "raw", dt.date.today())
+    matches, _, _ = build.load(build.ROOT / "raw", dt.date.today())
     start, end = min(m[0] for m in other), max(m[0] for m in other)
     ours = {key(d, h, a): (hg, ag) for d, h, a, hg, ag in matches if start <= d <= end}
     both = ours.keys() & other.keys()

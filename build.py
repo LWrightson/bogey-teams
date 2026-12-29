@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn football-data.co.uk result files into site/data.js (England, top four tiers).
+"""Turn football-data.co.uk result files into site/data.js (six countries, see DIVISIONS).
 
     python3 build.py --download   fetch new files into raw/, then build
     python3 build.py              build from the files already in raw/
@@ -14,12 +14,27 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).parent
 BASE = "https://football-data.co.uk/"
-DIVISIONS = {"E0": "Premier League", "E1": "Championship", "E2": "League One", "E3": "League Two"}
-FIRST_SEASON = 1993
+# code in the files -> (country, league, first season available)
+DIVISIONS = {
+    "E0": ("England", "Premier League", 1993),
+    "E1": ("England", "Championship", 1993),
+    "E2": ("England", "League One", 1993),
+    "E3": ("England", "League Two", 1993),
+    "SC0": ("Scotland", "Premiership", 1994),
+    "F1": ("France", "Ligue 1", 1993),
+    "N1": ("Netherlands", "Eredivisie", 1993),
+    "I1": ("Italy", "Serie A", 1993),
+    "SP1": ("Spain", "La Liga", 1993),
+}
+FIRST_SEASON = min(first for _, _, first in DIVISIONS.values())
 STORE_FROM = 3  # shortest run kept; the page's "minimum" filter cannot go below this
 # Finished seasons that are short on purpose (2019-20 was cut short).
-SHORT_SEASONS = {("E2", 2019), ("E3", 2019)}
-ALIASES = {}  # other spelling in the results files -> usual spelling in them
+SHORT_SEASONS = {(div, 2019) for div in ("E2", "E3", "SC0", "F1", "N1")}
+ALIASES = {  # other spelling in the results files -> usual spelling in them
+    "Roda": "Roda JC",
+    "Sparta": "Sparta Rotterdam",
+    "Villareal": "Villarreal",
+}
 DISPLAY = {  # shorthand in the results files -> name shown on the site
     "Bristol Rvs": "Bristol Rovers",
     "Dag and Red": "Dagenham & Redbridge",
@@ -27,6 +42,21 @@ DISPLAY = {  # shorthand in the results files -> name shown on the site
     "Peterboro": "Peterborough",
     "Rushden & D": "Rushden & Diamonds",
     "Sheffield Weds": "Sheffield Wednesday",
+    "Inverness C": "Inverness CT",
+    "Raith Rvs": "Raith Rovers",
+    "Paris SG": "Paris Saint-Germain",
+    "Den Haag": "ADO Den Haag",
+    "For Sittard": "Fortuna Sittard",
+    "Graafschap": "De Graafschap",
+    "Nijmegen": "NEC Nijmegen",
+    "Waalwijk": "RKC Waalwijk",
+    "Ath Bilbao": "Athletic Bilbao",
+    "Ath Madrid": "Atlético Madrid",
+    "Espanol": "Espanyol",
+    "La Coruna": "Deportivo La Coruña",
+    "Sociedad": "Real Sociedad",
+    "Sp Gijon": "Sporting Gijón",
+    "Vallecano": "Rayo Vallecano",
 }
 
 
@@ -52,9 +82,9 @@ def download(raw, today, base=BASE):
     raw.mkdir(exist_ok=True)
     now = season_of(today)
     for season in range(FIRST_SEASON, now + 1):
-        for div in DIVISIONS:
+        for div, (_, _, first) in DIVISIONS.items():
             path = raw / file_name(div, season)
-            if path.exists() and season < now - 1:
+            if season < first or (path.exists() and season < now - 1):
                 continue
             url = f"{base}mmz4281/{path.stem.split('_')[1]}/{div}.csv"
             try:
@@ -90,13 +120,26 @@ def team(name):
     return ALIASES.get(name, name)
 
 
+def season_size(div, teams):
+    """Matches in a full season. Scotland's clubs have met three or four times."""
+    if div == "SC0":
+        return {10: 180, 12: 228}.get(teams)
+    return teams * (teams - 1)
+
+
 def load(raw, today):
-    """Return (matches sorted by date, {team: current division})."""
-    matches, current, problems = [], {}, []
+    """Return (matches sorted by date, {team: current division}, {team: country})."""
+    matches, current, countries, problems = [], {}, {}, []
     now = season_of(today)
-    latest = max(s for s in range(FIRST_SEASON, now + 1) if (raw / file_name("E0", s)).exists())
-    for season in range(FIRST_SEASON, latest + 1):
-        for div in DIVISIONS:
+    for div, (country, _, first) in DIVISIONS.items():
+        present = [s for s in range(first, now + 1) if (raw / file_name(div, s)).exists()]
+        if not present:
+            problems.append(f"no files for {div}")
+            continue
+        latest = max(present)
+        if latest < now and today.month not in (7, 8):
+            problems.append(f"missing file {file_name(div, now)}")
+        for season in range(first, latest + 1):
             path = raw / file_name(div, season)
             if not path.exists():
                 problems.append(f"missing file {path.name}")
@@ -107,14 +150,18 @@ def load(raw, today):
                 matches.append((parse_date(row["Date"]), home, away, int(row["FTHG"]), int(row["FTAG"])))
                 teams |= {home, away}
                 found += 1
+            for name in teams:
+                if countries.setdefault(name, country) != country:
+                    problems.append(f"{name} appears in both {countries[name]} and {country}")
             if season == latest:
                 current.update({name: div for name in teams})
-            elif (div, season) not in SHORT_SEASONS and found != len(teams) * (len(teams) - 1):
+            finished = season < latest and (div, season) not in SHORT_SEASONS
+            if finished and found != season_size(div, len(teams)):
                 problems.append(f"{path.name}: {found} matches for {len(teams)} teams")
     if problems:
         raise ValueError("results are incomplete:\n" + "\n".join(problems))
     matches.sort()
-    return matches, current
+    return matches, current, countries
 
 
 def winless_runs(meetings):
@@ -185,14 +232,14 @@ def load_fixtures(path, names, today):
 
 
 def build(raw, out, today):
-    matches, current = load(raw, today)
+    matches, current, countries = load(raw, today)
     names, views = summarise(matches)
     data = {
         "built": today.isoformat(),
         "resultsTo": matches[-1][0].isoformat(),
         "matches": len(matches),
-        "divisions": DIVISIONS,
-        "teams": [[DISPLAY.get(name, name), current.get(name)] for name in names],
+        "divisions": {code: [country, league] for code, (country, league, _) in DIVISIONS.items()},
+        "teams": [[DISPLAY.get(name, name), current.get(name), countries[name]] for name in names],
         "views": views,
         "fixtures": load_fixtures(raw / "fixtures.csv", names, today),
     }
