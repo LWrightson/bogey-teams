@@ -46,6 +46,9 @@ class Files(unittest.TestCase):
 
     def test_german_spellings_become_one_club(self):
         self.assertEqual(build.team("MGladbach"), build.team("M'gladbach"))
+        self.assertEqual(build.team("Dusseldorf"), build.team("Fortuna Dusseldorf"))
+        self.assertEqual(build.team("FSV Frankfurt"), build.team("Frankfurt FSV"))
+        self.assertNotEqual(build.team("Leipzig"), build.team("RB Leipzig"))
         self.assertEqual(build.team("Preußen Münster"), build.team("Preussen Munster"))
 
     def test_a_short_finished_season_stops_the_build(self):

@@ -36,8 +36,12 @@ ALIASES = {  # other spelling in the results files -> usual spelling in them
     "Roda": "Roda JC",
     "Sparta": "Sparta Rotterdam",
     "Villareal": "Villarreal",
+    "Dusseldorf": "Fortuna Dusseldorf",
+    "FSV Frankfurt": "Frankfurt FSV",
+    "M'Gladbach": "M'gladbach",
     "MGladbach": "M'gladbach",
     "Preußen Münster": "Preussen Munster",
+    "RW Essen": "Essen",
 }
 DISPLAY = {  # shorthand in the results files -> name shown on the site
     "Bristol Rvs": "Bristol Rovers",
@@ -64,10 +68,14 @@ DISPLAY = {  # shorthand in the results files -> name shown on the site
     "CZ Jena": "Carl Zeiss Jena",
     "Ein Frankfurt": "Eintracht Frankfurt",
     "Ein Trier": "Eintracht Trier",
+    "Essen": "Rot-Weiss Essen",
+    "F Koln": "Fortuna Köln",
     "FC Koln": "Köln",
     "Fortuna Dusseldorf": "Fortuna Düsseldorf",
     "Frankfurt FSV": "FSV Frankfurt",
     "Greuther Furth": "Greuther Fürth",
+    "Gutersloh": "Gütersloh",
+    "Leipzig": "VfB Leipzig",
     "Lubeck": "Lübeck",
     "M'gladbach": "Borussia Mönchengladbach",
     "Munich 1860": "1860 Munich",
@@ -76,6 +84,7 @@ DISPLAY = {  # shorthand in the results files -> name shown on the site
     "Preussen Munster": "Preußen Münster",
     "Saarbrucken": "Saarbrücken",
     "Stuttgarter K": "Stuttgarter Kickers",
+    "TB Berlin": "Tennis Borussia Berlin",
     "Wurzburger Kickers": "Würzburger Kickers",
 }
 
