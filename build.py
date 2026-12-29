@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn football-data.co.uk result files into site/data.js (six countries, see DIVISIONS).
+"""Turn football-data.co.uk result files into site/data.js (seven countries, see DIVISIONS).
 
     python3 build.py --download   fetch new files into raw/, then build
     python3 build.py              build from the files already in raw/
@@ -25,6 +25,8 @@ DIVISIONS = {
     "N1": ("Netherlands", "Eredivisie", 1993),
     "I1": ("Italy", "Serie A", 1993),
     "SP1": ("Spain", "La Liga", 1993),
+    "D1": ("Germany", "Bundesliga", 1993),
+    "D2": ("Germany", "2. Bundesliga", 1993),
 }
 FIRST_SEASON = min(first for _, _, first in DIVISIONS.values())
 STORE_FROM = 3  # shortest run kept; the page's "minimum" filter cannot go below this
@@ -34,6 +36,8 @@ ALIASES = {  # other spelling in the results files -> usual spelling in them
     "Roda": "Roda JC",
     "Sparta": "Sparta Rotterdam",
     "Villareal": "Villarreal",
+    "MGladbach": "M'gladbach",
+    "Preußen Münster": "Preussen Munster",
 }
 DISPLAY = {  # shorthand in the results files -> name shown on the site
     "Bristol Rvs": "Bristol Rovers",
@@ -57,6 +61,22 @@ DISPLAY = {  # shorthand in the results files -> name shown on the site
     "Sociedad": "Real Sociedad",
     "Sp Gijon": "Sporting Gijón",
     "Vallecano": "Rayo Vallecano",
+    "CZ Jena": "Carl Zeiss Jena",
+    "Ein Frankfurt": "Eintracht Frankfurt",
+    "Ein Trier": "Eintracht Trier",
+    "FC Koln": "Köln",
+    "Fortuna Dusseldorf": "Fortuna Düsseldorf",
+    "Frankfurt FSV": "FSV Frankfurt",
+    "Greuther Furth": "Greuther Fürth",
+    "Lubeck": "Lübeck",
+    "M'gladbach": "Borussia Mönchengladbach",
+    "Munich 1860": "1860 Munich",
+    "Nurnberg": "Nürnberg",
+    "Osnabruck": "Osnabrück",
+    "Preussen Munster": "Preußen Münster",
+    "Saarbrucken": "Saarbrücken",
+    "Stuttgarter K": "Stuttgarter Kickers",
+    "Wurzburger Kickers": "Würzburger Kickers",
 }
 
 

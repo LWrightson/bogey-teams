@@ -44,6 +44,10 @@ class Files(unittest.TestCase):
         self.assertEqual(build.parse_date("14/08/93"), D(1993, 8, 14))
         self.assertEqual(build.parse_date("01/02/2026"), D(2026, 2, 1))
 
+    def test_german_spellings_become_one_club(self):
+        self.assertEqual(build.team("MGladbach"), build.team("M'gladbach"))
+        self.assertEqual(build.team("Preußen Münster"), build.team("Preussen Munster"))
+
     def test_a_short_finished_season_stops_the_build(self):
         with tempfile.TemporaryDirectory() as folder:
             raw = pathlib.Path(folder)
@@ -57,6 +61,7 @@ class Files(unittest.TestCase):
 
     def test_full_season_sizes(self):
         self.assertEqual(build.season_size("E0", 20), 380)
+        self.assertEqual(build.season_size("D1", 18), 306)
         self.assertEqual(build.season_size("SC0", 10), 180)
         self.assertEqual(build.season_size("SC0", 12), 228)
 

@@ -6,7 +6,7 @@
 
 ## MVP scope
 
-- Leagues: the top tier in France, Scotland, Netherlands, Italy and Spain; England’s top four tiers.
+- Leagues: the top tier in France, Scotland, Netherlands, Italy and Spain; England’s top four tiers; Germany’s top two.
 - All pairings ranked by winless matches or time, with the **last win date** prominent.
 - Filters: league, venue, minimum, current rivals.
 - Team page (current and past bogeys, longest gaps), “coming up” fixtures, updates run by hand.
@@ -15,7 +15,7 @@
 
 ## Acceptance criteria
 
-1. All six leagues load, one name per team.
+1. All seven countries load, one name per team.
 2. Five pairings I choose match an independent source.
 3. Filters and team pages give correct results.
 4. The main table shows each last win date, if any.
