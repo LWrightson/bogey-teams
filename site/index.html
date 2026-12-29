@@ -4,29 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bogey Teams</title>
+<meta name="theme-color" content="#050a08">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <header>
-    <h1><a href="#">Bogey Teams</a></h1>
-    <p>Who can’t your team beat? England’s top four tiers, Germany’s top two and the top divisions of Scotland, France, the Netherlands, Italy and Spain. <strong>League matches only</strong> unless you include England’s cups, since 1993 (Scotland since 1994).</p>
-    <p class="quiet" id="updated"></p>
+<main class="wrap">
+  <div class="top">
+    <a class="brand" href="#"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#6cf5d2"/><path d="M13 13l18 18M31 13L13 31" stroke="#04251c" stroke-width="4.5" stroke-linecap="round"/></svg> Bogey Teams</a>
+    <nav id="sections" aria-label="Sections"></nav>
+  </div>
+  <header class="hero">
+    <div>
+      <div class="title" id="title"></div>
+      <p id="intro"></p>
+      <p class="quiet" id="updated"></p>
+    </div>
+    <label class="pick">Pick a team <select id="team"><option value="">All teams</option></select></label>
   </header>
-  <nav>
-    <a href="#" data-tab="table">All bogeys</a>
-    <a href="#coming" data-tab="coming">Coming up</a>
-  </nav>
-  <form id="filters">
-    <label>Team <select id="team"><option value="">All teams</option></select></label>
-    <label>League <select id="league"><option value="">All</option></select></label>
+  <form class="filters" id="filters">
+    <label>League <select id="league"><option value="">All leagues</option></select></label>
     <label>Venue <select id="venue">
       <option value="all">Home and away</option><option value="home">Home only</option><option value="away">Away only</option>
     </select></label>
     <label>Winless in at least <select id="minimum"></select></label>
     <label>Rank by <select id="sort"><option value="matches">Matches winless</option><option value="time">Time winless</option></select></label>
+    <div class="ticks">
     <label class="tick"><input type="checkbox" id="rivals"> Current rivals only (same division now)</label>
     <label class="tick"><input type="checkbox" id="cups"> <span>Include England’s cups (to <span class="until">May 2025</span>)</span></label>
+    </div>
   </form>
   <p class="quiet" id="cupnote" hidden>England’s runs now count the FA Cup and League Cup, from 1993-94 to <span class="until">May 2025</span>. Later cup ties are missing, so a run may have ended since. Other countries are league only.</p>
   <div id="content" aria-live="polite"></div>

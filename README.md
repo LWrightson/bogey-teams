@@ -22,6 +22,10 @@ Read "Reuse terms" in [DATA-CHECK.md](DATA-CHECK.md) before downloading or publi
 
 The site is public: anyone with the link can see it.
 
+## Add a section
+
+The menu is built from `SECTIONS` in `site/app.js`. Write a view, then add an entry with its address, heading, intro and the filters it uses. It does not have to be about bogey teams.
+
 ## Test
 
 ```bash
