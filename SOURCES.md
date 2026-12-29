@@ -8,7 +8,7 @@ Gábor, A. (2026). *Club Football Match Data*. Retrieved from https://github.com
 
 - Author: Adam Gábor ([ORCID 0009-0001-9252-5976](https://orcid.org/0009-0001-9252-5976)), Faculty of Informatics and Information Technologies, Slovak University of Technology in Bratislava.
 - Version checked: commit `25882a5`, 6 September 2026. Retrieved 29 December 2026.
-- Used for: checking league results from 2000 onwards, and as a backup copy.
+- Used for: checking league results from 2000 onwards (`check.py`).
 - Its match results come from Football-Data.co.uk. Its Elo ratings (from ClubElo) are not used.
 
 Licence:
