@@ -12,6 +12,8 @@ import pathlib
 import sys
 import urllib.request
 
+import cups
+
 ROOT = pathlib.Path(__file__).parent
 BASE = "https://football-data.co.uk/"
 # code in the files -> (country, league, first season available)
@@ -124,6 +126,7 @@ def download(raw, today, base=BASE):
                     continue
                 raise
     fetch(base + "fixtures.csv", raw / "fixtures.csv")
+    cups.download(raw / "cups")
 
 
 def read_rows(path):
@@ -215,16 +218,20 @@ def winless_runs(meetings):
                    "losses": len(run) - draws, "last_win": last_win}
 
 
-def summarise(matches):
-    """Runs for every (team, opponent), for all meetings, home only and away only."""
+def summarise(matches, names=None):
+    """Runs for every (team, opponent), for all meetings, home only and away only.
+
+    A cup match has a sixth value: True on neutral ground, which counts as neither home nor away.
+    """
     pairs = {}
-    for day, home, away, hg, ag in matches:
-        pairs.setdefault((home, away), []).append((day, hg, ag, True))
-        pairs.setdefault((away, home), []).append((day, ag, hg, False))
-    names = sorted({name for pair in pairs for name in pair})
+    for day, home, away, hg, ag, *neutral in matches:
+        at_home, at_away = (None, None) if any(neutral) else (True, False)
+        pairs.setdefault((home, away), []).append((day, hg, ag, at_home))
+        pairs.setdefault((away, home), []).append((day, ag, hg, at_away))
+    names = names or sorted({name for pair in pairs for name in pair})
     index = {name: number for number, name in enumerate(names)}
     views = {}
-    for view, keep in (("all", (True, False)), ("home", (True,)), ("away", (False,))):
+    for view, keep in (("all", (True, False, None)), ("home", (True,)), ("away", (False,))):
         current, past = [], []
         for (a, b), meetings in sorted(pairs.items()):
             ended, running = winless_runs([m[:3] for m in meetings if m[3] in keep])
@@ -263,6 +270,9 @@ def load_fixtures(path, names, today):
 def build(raw, out, today):
     matches, current, countries = load(raw, today)
     names, views = summarise(matches)
+    english = {name for name in names if countries[name] == "England"}
+    league = [match for match in matches if match[1] in english]
+    _, with_cups = summarise(sorted(league + cups.load(raw / "cups", english)), names)
     data = {
         "built": today.isoformat(),
         "resultsTo": matches[-1][0].isoformat(),
@@ -270,6 +280,8 @@ def build(raw, out, today):
         "divisions": {code: [country, league] for code, (country, league, _) in DIVISIONS.items()},
         "teams": [[DISPLAY.get(name, name), current.get(name), countries[name]] for name in names],
         "views": views,
+        "cupsUntil": cups.UNTIL,
+        "cupViews": with_cups,  # England only: league and cup matches together
         "fixtures": load_fixtures(raw / "fixtures.csv", names, today),
     }
     out.write_text("window.DATA=" + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")

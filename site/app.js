@@ -60,8 +60,16 @@ function compare(sort) {
 
 const settings = () => ({
   league: $('league').value, venue: $('venue').value, minimum: +$('minimum').value,
-  sort: $('sort').value, rivals: $('rivals').checked,
+  sort: $('sort').value, rivals: $('rivals').checked, cups: $('cups').checked,
 });
+
+// Runs for the chosen venue. With cups on, England's come from league and cup matches together.
+function runs(s, kind, venue = s.venue) {
+  const league = D.views[venue][kind];
+  return s.cups
+    ? league.filter(r => country(r[0]) !== 'England').concat(D.cupViews[venue][kind])
+    : league;
+}
 
 // The league filter is '', a country ('c:France') or a division code.
 const inLeague = (team, league) => !league ||
@@ -74,7 +82,7 @@ function list(rows, render, empty) {
 }
 
 function tableView(s) {
-  const rows = D.views[s.venue].current
+  const rows = runs(s, 'current')
     .filter(r => r[2] >= s.minimum && inLeague(r[0], s.league) && (!s.rivals || isRival(r[0], r[1])))
     .sort(compare(s.sort));
   const more = rows.length > shown
@@ -85,14 +93,14 @@ function tableView(s) {
 }
 
 function teamView(team, s) {
-  const view = D.views[s.venue];
+  const allPast = runs(s, 'past');
   const wanted = r => r[0] === team && (!s.rivals || isRival(r[0], r[1]));
-  const current = view.current.filter(wanted);
+  const current = runs(s, 'current').filter(wanted);
   const bogeys = current.filter(r => r[2] >= s.minimum).sort(compare(s.sort));
-  const past = view.past.filter(r => wanted(r) && r[2] >= s.minimum)
+  const past = allPast.filter(r => wanted(r) && r[2] >= s.minimum)
     .sort((a, b) => b[4].localeCompare(a[4]));
   // every stretch, ended or not: [opponent, length, from, winning date or null]
-  const gaps = view.past.filter(wanted).map(r => [r[1], r[2], r[3], r[4]])
+  const gaps = allPast.filter(wanted).map(r => [r[1], r[2], r[3], r[4]])
     .concat(current.map(r => [r[1], r[2], r[3], null]))
     .sort((a, b) => b[1] - a[1] || a[2].localeCompare(b[2]))
     .slice(0, 10);
@@ -117,10 +125,11 @@ function teamView(team, s) {
 function comingView(s) {
   const fixtures = D.fixtures.filter(f => f[0] >= today() && (!s.league || f[2] === s.league ||
     s.league === 'c:' + D.divisions[f[2]][0]));
-  const runs = (view, a, b) => D.views[view].current.find(r => r[0] === a && r[1] === b && r[2] >= s.minimum);
+  const current = { all: runs(s, 'current', 'all'), home: runs(s, 'current', 'home'), away: runs(s, 'current', 'away') };
+  const run = (venue, a, b) => current[venue].find(r => r[0] === a && r[1] === b && r[2] >= s.minimum);
   const notes = ([, , , home, away]) => [
-    [runs('all', home, away), home, away, ''], [runs('home', home, away), home, away, ' at home'],
-    [runs('all', away, home), away, home, ''], [runs('away', away, home), away, home, ' away'],
+    [run('all', home, away), home, away, ''], [run('home', home, away), home, away, ' at home'],
+    [run('all', away, home), away, home, ''], [run('away', away, home), away, home, ' away'],
   ].filter(n => n[0]).map(([r, a, b, where]) => el('div', {
     className: 'lastwin', textContent: `${name(a)}: no win in ${r[2]}${where} against ${name(b)}. ${lastWinText(r)}.`,
   }));
@@ -157,11 +166,13 @@ function render() {
     $(id).parentElement.hidden = !tabs.includes(tab);
   }
   const view = tab === 'coming' ? comingView(s) : tab === 'team' ? teamView(team, s) : tableView(s);
+  $('cupnote').hidden = !s.cups;
   $('content').replaceChildren(...view.filter(Boolean));
 }
 
 function start() {
   $('updated').textContent = `Updated ${date(D.built)}. Results up to ${date(D.resultsTo)}.`;
+  document.querySelectorAll('.until').forEach(node => { node.textContent = D.cupsUntil; });
   const option = (value, textContent) => el('option', { value, textContent });
   const group = (label, options) => el('optgroup', { label }, ...options);
   $('team').append(...COUNTRIES.map(c => group(c, D.teams.filter(t => t[2] === c)

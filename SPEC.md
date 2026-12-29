@@ -11,7 +11,9 @@
 - Filters: league, venue, minimum, current rivals.
 - Team page (current and past bogeys, longest gaps), “coming up” fixtures, updates run by hand.
 
-**Not in v1:** domestic cups, play-offs and European ties (see DATA-CHECK.md), other lower divisions, live scores, accounts, app. **Later:** a European table with cross-country pairs (5+ meetings).
+**Added after v1:** an “Include England’s cups” switch, off by default: FA Cup and League Cup, 1993-94 to May 2025. England only, because no usable source covers the other countries (see SOURCES.md).
+
+**Not in v1:** other domestic cups, play-offs and European ties (see DATA-CHECK.md), other lower divisions, live scores, accounts, app. **Later:** a European table with cross-country pairs (5+ meetings).
 
 ## Acceptance criteria
 
