@@ -9,6 +9,8 @@ Checked 29 December 2026. No site has been built.
 - **Recommendation:** make version 1 league matches only, and say so on the site.
 - **Ask football-data.co.uk before publishing.** Its terms are for private individuals and object to bots and AI.
 
+**Decided:** version 1 is league matches only. The spec has been updated to match.
+
 ## Where I looked
 
 | Source | What it has | Reuse terms |
@@ -197,9 +199,7 @@ Access does not mean we may reuse what is there.
 
 **Otherwise, bring cups back** only when a source covers a whole competition from 1993, or show it with a clear start year and accept that records may be wrong.
 
-## Decisions for you
+## Still open
 
-1. Is league-only acceptable for version 1?
-2. Will you email football-data.co.uk?
-3. Do you want England's cups and play-offs from 1998-99, despite the doubtful rights?
-4. Should the two GitHub collections be checked? They may go back further, but this session was not permitted to open them.
+1. Will you email football-data.co.uk? Best done before the site goes public.
+2. Should the two GitHub collections be checked before cups are revisited? This session was not permitted to open them.
