@@ -215,5 +215,6 @@ Its MIT licence covers what its author can grant. It does not clearly override f
 
 ## Still open
 
-1. Will you email football-data.co.uk? Best done before the site goes public.
-2. Should the two GitHub collections be checked before cups are revisited? This session was not permitted to open them.
+1. Should the two GitHub collections be checked before cups are revisited? This session was not permitted to open them.
+
+**Permission (decided 29 December 2026):** football-data.co.uk will not be asked. The owner of this project says it is for personal use and will not be rerun often. This replaces the advice above to email first.
