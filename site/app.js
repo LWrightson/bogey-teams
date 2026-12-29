@@ -37,7 +37,7 @@ const anchor = row => row[6] ? row[6][0] : row[3];
 
 function lastWinText(row) {
   return row[6]
-    ? `Last win ${date(row[6][0])} (${row[6][1]}–${row[6][2]})`
+    ? `Last win ${date(row[6][0])} (${row[6][1]}\u2060–\u2060${row[6][2]})`
     : `No win on record (first met ${date(row[3])})`;
 }
 
