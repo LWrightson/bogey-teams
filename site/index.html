@@ -10,7 +10,7 @@
 <main>
   <header>
     <h1><a href="#">Bogey Teams</a></h1>
-    <p>Who can’t your team beat? England’s top four tiers and the top divisions of Scotland, France, the Netherlands, Italy and Spain. <strong>League matches only</strong>, since 1993 (Scotland since 1994).</p>
+    <p>Who can’t your team beat? England’s top four tiers and the top divisions of Scotland, France, the Netherlands, Italy and Spain. <strong>League matches only</strong> unless you include England’s cups, since 1993 (Scotland since 1994).</p>
     <p class="quiet" id="updated"></p>
   </header>
   <nav>
@@ -26,12 +26,14 @@
     <label>Winless in at least <select id="minimum"></select></label>
     <label>Rank by <select id="sort"><option value="matches">Matches winless</option><option value="time">Time winless</option></select></label>
     <label class="tick"><input type="checkbox" id="rivals"> Current rivals only (same division now)</label>
+    <label class="tick"><input type="checkbox" id="cups"> <span>Include England’s cups (to <span class="until">May 2025</span>)</span></label>
   </form>
+  <p class="quiet" id="cupnote" hidden>England’s runs now count the FA Cup and League Cup, from 1993-94 to <span class="until">May 2025</span>. Later cup ties are missing, so a run may have ended since. Other countries are league only.</p>
   <div id="content" aria-live="polite"></div>
   <footer>
-    <p>A run counts league meetings without a win. Draws do not end it. Cups and play-offs are not counted.</p>
+    <p>A run counts league meetings without a win. Draws do not end it. Cups count only when you include them, and only England’s. A cup tie settled on penalties is a draw. Neutral grounds are neither home nor away. Play-offs are never counted.</p>
     <p>Data: <a href="https://www.football-data.co.uk/">Football-Data.co.uk</a>. Checked against Gábor, A. (2026),
-    <a href="https://github.com/xgabora/Club-Football-Match-Data/">Club Football Match Data</a>.
+    <a href="https://github.com/xgabora/Club-Football-Match-Data/">Club Football Match Data</a>. Cups: engsoccerdata, schochastics/football-data and openfootball.
     <a href="sources.html">Sources and licence</a>.</p>
   </footer>
 </main>

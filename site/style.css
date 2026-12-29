@@ -18,6 +18,7 @@ select { width: 100%; font-size: 1rem; padding: .35rem; }
 ol, ul { list-style: none; padding: 0; }
 li { display: flex; justify-content: space-between; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
 li > div { min-width: 0; }
+ul.plain li { display: list-item; border: 0; }
 .run { text-align: right; flex: none; }
 .run b { font-size: 1.5rem; display: block; line-height: 1.1; }
 .lastwin { font-weight: 600; }

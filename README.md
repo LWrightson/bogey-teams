@@ -1,7 +1,7 @@
 # bogey-teams
 A visualisation of footballs biggest bogey teams
 
-England's top four tiers and the top divisions of Scotland, France, the Netherlands, Italy and Spain. League matches only. See [SPEC.md](SPEC.md).
+England's top four tiers and the top divisions of Scotland, France, the Netherlands, Italy and Spain. League matches, with a switch (off by default) that adds England's FA Cup and League Cup to May 2025. See [SPEC.md](SPEC.md).
 
 ## Build
 
