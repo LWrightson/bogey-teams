@@ -28,6 +28,8 @@ The menu is built from `SECTIONS` in `site/app.js`. Write a view, then add an en
 
 Badge colours are in `site/colours.js`. A club missing from that list gets a plain badge, so add new clubs there.
 
+Club spellings and display names are in `clubs.py`. The cup files' names are in `cups.py`.
+
 ## Test
 
 ```bash

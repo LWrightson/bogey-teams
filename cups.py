@@ -6,7 +6,8 @@ licences are in SOURCES.md. The files are fixed copies (see SOURCES), so they ne
 import csv
 import datetime as dt
 import re
-import urllib.request
+
+import fetch
 
 UNTIL = "May 2025"
 FIRST_SEASON, LAST_SEASON = 1993, 2024
@@ -80,12 +81,8 @@ def club(name, season):
 def download(folder):
     folder.mkdir(parents=True, exist_ok=True)
     for file, url in SOURCES.items():
-        path = folder / file
-        if path.exists():
-            continue
-        request = urllib.request.Request(url, headers={"User-Agent": "bogey-teams"})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            path.write_bytes(response.read())
+        if not (folder / file).exists():
+            fetch.save(url, folder / file)
 
 
 # Every reader gives (season, date, home, away, home goals, away goals, neutral ground).
