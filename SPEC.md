@@ -21,8 +21,9 @@
 4. The main table shows each last win date, if any.
 5. The weekly update runs unaided and shows its date.
 6. It works on a phone without sideways scrolling.
+7. It shows the source credits in SOURCES.md.
 
-**Approach:** a script turns result files (football-data.co.uk) into data for plain web pages on GitHub. Check coverage and terms first, then build England’s leagues, then add the rest.
+**Approach:** a script turns result files (football-data.co.uk, checked against [Club Football Match Data](SOURCES.md)) into data for plain web pages on GitHub. Check coverage and terms first, then build England’s leagues, then add the rest.
 
 ## Risks to check
 

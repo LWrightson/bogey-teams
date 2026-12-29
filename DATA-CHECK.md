@@ -199,6 +199,20 @@ Access does not mean we may reuse what is there.
 
 **Otherwise, bring cups back** only when a source covers a whole competition from 1993, or show it with a clear start year and accept that records may be wrong.
 
+## Added source: Club Football Match Data
+
+[xgabora/Club-Football-Match-Data](https://github.com/xgabora/Club-Football-Match-Data), added at your request. Credits and licence are in [SOURCES.md](SOURCES.md).
+
+- One table of results (plus Elo ratings), copied from football-data.co.uk. League matches only.
+- It runs from July 2000 to 3 September 2026, so it has nothing from 1993 to 2000 and nothing recent.
+- For our divisions up to that date, 92,128 matches agree with football-data on date, teams and score, ignoring apostrophes in names. No score differs.
+- It lacks 3,469 matches that football-data has, mostly in 2000-01 to 2004-05, plus all of Spain's top tier for 2006-07.
+- It spells some names differently (for example "Nottm Forest").
+
+**Use:** football-data stays the main source. This one is a cross-check and backup. Because it is a copy, it does **not** count as the independent source for your five test pairings.
+
+Its MIT licence covers what its author can grant. It does not clearly override football-data's terms, so the permission question is unchanged.
+
 ## Still open
 
 1. Will you email football-data.co.uk? Best done before the site goes public.
