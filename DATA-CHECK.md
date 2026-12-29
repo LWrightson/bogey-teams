@@ -5,7 +5,7 @@ Checked 29 December 2026. No site has been built.
 ## Short answer
 
 - **League results are good.** All six countries are free from football-data.co.uk.
-- **Cups, play-offs and Europe are patchy.** In the free sources I could read, none goes back to 1993.
+- **Cups, play-offs and Europe are patchy.** In the free sources I could read, none goes back to 1993. The furthest is England, from 1998-99, in a file whose reuse rights are doubtful.
 - **Recommendation:** make version 1 league matches only, and say so on the site.
 - **Ask football-data.co.uk before publishing.** Its terms are for private individuals and object to bots and AI.
 
@@ -15,6 +15,8 @@ Checked 29 December 2026. No site has been built.
 |---|---|---|
 | [football-data.co.uk](https://football-data.co.uk/data.php) | League results, short fixture list | Free, with limits (see "Reuse terms") |
 | [openfootball](https://github.com/openfootball) on GitHub | Some cups, some play-offs, recent Europe, season fixtures | CC0: free to use for anything |
+
+I also checked [Kaggle](https://www.kaggle.com), a site where people upload datasets (see "Kaggle" below).
 
 Two other GitHub collections might fill gaps: `jalapic/engsoccerdata` and `schochastics/football-data`. This session was not permitted to open them, so **I have not checked their coverage or terms**.
 
@@ -39,7 +41,7 @@ That is 121,834 matches.
 - For 2024-25, the top-tier scorelines in all six countries tally with openfootball's. This compares how often each score occurred, not match by match, and the two may share an original source.
 - The files vary in layout over the years (two date styles, some uneven rows, two text encodings). A script can handle this.
 
-## Cups, play-offs and Europe (openfootball)
+## Cups, play-offs and Europe (openfootball, CC0)
 
 ### Domestic cups
 
@@ -74,6 +76,22 @@ No 2025-26 or current-season cup files were there, so a weekly update could not 
 | UEFA Cup, Cup Winners' Cup, anything before 2011 | None |
 
 Meetings between two clubs from the same country, in those files: Spain 14, England 7, Italy 6, France 2, Netherlands and Scotland none.
+
+## Kaggle: longer histories, weaker rights
+
+I searched by competition name and opened the most promising files. A search is not a complete survey.
+
+| Dataset | What I counted in it | Licence shown by uploader | Where it came from |
+|---|---|---|---|
+| [andritar](https://www.kaggle.com/datasets/andritar/association-football-games-since-19981999) | England: top four tiers **with play-offs**, FA Cup, League Cup, 1998-99 to part of 2024-25 | MIT | soccer24.com, a commercial site |
+| [willfitzhugh](https://www.kaggle.com/datasets/willfitzhugh/european-soccer-data) | Main cup of England, Spain, Italy, France from 2002-03; Champions League from 2002-03; Europa League from 2009-10; ends early in 2022-23 | CC0 | Not stated in what I read |
+| [mattcrawforddata](https://www.kaggle.com/datasets/mattcrawforddata/world-football-historical-match-results) | No domestic cups; Europe from 2011-12 | CC BY 4.0 | openfootball and similar |
+
+- The andritar league scores tally well with football-data: of 52,672 matches from 1998-99 to 2023-24, only 9 scorelines had no counterpart (same comparison method as above).
+- Some cup seasons in willfitzhugh are clearly incomplete (France 2002-03 has 3 matches; Italy 2002-03 and 2003-04 have 14).
+- Neither has Scottish or Dutch cups.
+- An uploader can only licence what they own. A copy of a commercial site's results with an "MIT" label does not clearly give us the right to reuse it.
+- Neither file is being updated in step with the season.
 
 ### Why partial cup data is a problem
 
@@ -132,21 +150,26 @@ This list comes from reading the names, so it may not be complete.
 
 I have not taken legal advice, and this is not it.
 
-## Other websites I need access to
+## Other websites
 
-These are blocked in this session, so I have not seen their data or terms.
+You allowed five sites during this check. What I found:
+
+| Website | Result |
+|---|---|
+| `www.kaggle.com` | Checked: see above |
+| `www.11v11.com` | Terms allow private use only, with no republishing. Its home page refused my script. **You** can use it in a browser to check your five pairings. |
+| `www.fotmob.com` | Terms forbid automated collection and reuse. Not usable. |
+| `www.worldfootball.net` | Its crawling rules bar Claude. I read only those rules, so coverage is unknown. |
+| `fixturedownload.com` | The same: its crawling rules bar Claude. Coverage unknown. |
+
+Still blocked, and worth having:
 
 | Website | Why |
 |---|---|
-| `www.worldfootball.net` | Older cups, play-offs and Europe; independent check |
-| `www.11v11.com` | Head-to-head records to check your five pairings |
-| `www.fotmob.com` | Possible longer fixture list |
-| `fixturedownload.com` | Possible full-season fixture files |
-| `www.kaggle.com` | Possible ready-made cup and Europe datasets |
 | `en.wikipedia.org` | Play-offs and cup finals; spot checks |
 | `www.rsssf.org` | Long-run cup and play-off results |
 
-Access does not mean we may reuse what is there. Each would need its terms read first.
+Access does not mean we may reuse what is there.
 
 ## What to cut or defer
 
@@ -161,7 +184,7 @@ Access does not mean we may reuse what is there. Each would need its terms read 
 
 - **Domestic cups**, with their off switch.
 - **European ties**, with their off switch. Very few matches, and nothing before 2011.
-- **Play-offs**, with their off switch. Only England's recent ones are there.
+- **Play-offs**, with their off switch.
 - **Full-season fixtures.**
 
 **Changes to the spec**
@@ -170,10 +193,13 @@ Access does not mean we may reuse what is there. Each would need its terms read 
 - Say "since 1994" for Scotland.
 - Pick your five test pairings knowing that the outside source must be filtered to league matches.
 
-**Bring cups back** only when a source covers a whole competition from 1993, or show it with a clear start year and accept that records may be wrong.
+**A possible second step:** England's cups and play-offs from 1998-99, using the andritar file. I would do this only if you accept its doubtful rights, and with "cups from 1998" shown on the site. It would also need a way to add new results.
+
+**Otherwise, bring cups back** only when a source covers a whole competition from 1993, or show it with a clear start year and accept that records may be wrong.
 
 ## Decisions for you
 
 1. Is league-only acceptable for version 1?
 2. Will you email football-data.co.uk?
-3. Should I check the websites above, and the two GitHub collections, before you decide on cups?
+3. Do you want England's cups and play-offs from 1998-99, despite the doubtful rights?
+4. Should the two GitHub collections be checked? They may go back further, but this session was not permitted to open them.
