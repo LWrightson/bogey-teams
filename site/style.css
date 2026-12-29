@@ -157,7 +157,6 @@ footer { margin-top: 2.5rem; display: grid; gap: .5rem; max-width: 60rem; font-s
   .heads { display: none; }
   .row { grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1rem; }
   .row .club { grid-column: 1; }
-
   .row .total { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .row.solo .total { grid-row: 1; }
   .row .win, .row .record { grid-column: 1 / -1; }

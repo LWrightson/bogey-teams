@@ -10,9 +10,11 @@ import datetime as dt
 import json
 import pathlib
 import sys
-import urllib.request
+from typing import NamedTuple
 
 import cups
+import fetch
+from clubs import display, team
 
 ROOT = pathlib.Path(__file__).parent
 BASE = "https://football-data.co.uk/"
@@ -31,64 +33,19 @@ DIVISIONS = {
     "D2": ("Germany", "2. Bundesliga", 1993),
 }
 FIRST_SEASON = min(first for _, _, first in DIVISIONS.values())
-STORE_FROM = 3  # shortest run kept; the page's "minimum" filter cannot go below this
+SUMMER = (7, 8)  # months when a new season's file may not exist yet
+STORE_FROM = 3  # shortest run kept; the page's "minimum" filter starts here
 # Finished seasons that are short on purpose (2019-20 was cut short).
 SHORT_SEASONS = {(div, 2019) for div in ("E2", "E3", "SC0", "F1", "N1")}
-ALIASES = {  # other spelling in the results files -> usual spelling in them
-    "Roda": "Roda JC",
-    "Sparta": "Sparta Rotterdam",
-    "Villareal": "Villarreal",
-    "Dusseldorf": "Fortuna Dusseldorf",
-    "FSV Frankfurt": "Frankfurt FSV",
-    "M'Gladbach": "M'gladbach",
-    "MGladbach": "M'gladbach",
-    "Preußen Münster": "Preussen Munster",
-    "RW Essen": "Essen",
-}
-DISPLAY = {  # shorthand in the results files -> name shown on the site
-    "Bristol Rvs": "Bristol Rovers",
-    "Dag and Red": "Dagenham & Redbridge",
-    "Milton Keynes Dons": "MK Dons",
-    "Peterboro": "Peterborough",
-    "Rushden & D": "Rushden & Diamonds",
-    "Sheffield Weds": "Sheffield Wednesday",
-    "Inverness C": "Inverness CT",
-    "Raith Rvs": "Raith Rovers",
-    "Paris SG": "Paris Saint-Germain",
-    "Den Haag": "ADO Den Haag",
-    "For Sittard": "Fortuna Sittard",
-    "Graafschap": "De Graafschap",
-    "Nijmegen": "NEC Nijmegen",
-    "Waalwijk": "RKC Waalwijk",
-    "Ath Bilbao": "Athletic Bilbao",
-    "Ath Madrid": "Atlético Madrid",
-    "Espanol": "Espanyol",
-    "La Coruna": "Deportivo La Coruña",
-    "Sociedad": "Real Sociedad",
-    "Sp Gijon": "Sporting Gijón",
-    "Vallecano": "Rayo Vallecano",
-    "CZ Jena": "Carl Zeiss Jena",
-    "Ein Frankfurt": "Eintracht Frankfurt",
-    "Ein Trier": "Eintracht Trier",
-    "Essen": "Rot-Weiss Essen",
-    "F Koln": "Fortuna Köln",
-    "FC Koln": "Köln",
-    "Fortuna Dusseldorf": "Fortuna Düsseldorf",
-    "Frankfurt FSV": "FSV Frankfurt",
-    "Greuther Furth": "Greuther Fürth",
-    "Gutersloh": "Gütersloh",
-    "Leipzig": "VfB Leipzig",
-    "Lubeck": "Lübeck",
-    "M'gladbach": "Borussia Mönchengladbach",
-    "Munich 1860": "1860 Munich",
-    "Nurnberg": "Nürnberg",
-    "Osnabruck": "Osnabrück",
-    "Preussen Munster": "Preußen Münster",
-    "Saarbrucken": "Saarbrücken",
-    "Stuttgarter K": "Stuttgarter Kickers",
-    "TB Berlin": "Tennis Borussia Berlin",
-    "Wurzburger Kickers": "Würzburger Kickers",
-}
+
+
+class Match(NamedTuple):
+    day: dt.date
+    home: str
+    away: str
+    home_goals: int
+    away_goals: int
+    neutral: bool = False  # only cup matches can be on neutral ground
 
 
 def season_of(day):
@@ -99,13 +56,8 @@ def file_name(div, season):
     return f"{div}_{season % 100:02d}{(season + 1) % 100:02d}.csv"
 
 
-def fetch(url, path):
-    request = urllib.request.Request(url, headers={"User-Agent": "bogey-teams"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        body = response.read()
-    if not body.lstrip(b"\xef\xbb\xbf").startswith(b"Div,"):
-        raise ValueError(f"{url} did not return a results file")
-    path.write_bytes(body)
+def is_results(body):
+    return body.removeprefix(b"\xef\xbb\xbf").startswith(b"Div,")
 
 
 def download(raw, today, base=BASE):
@@ -119,13 +71,12 @@ def download(raw, today, base=BASE):
                 continue
             url = f"{base}mmz4281/{path.stem.split('_')[1]}/{div}.csv"
             try:
-                fetch(url, path)
+                fetch.save(url, path, is_results)
             except (OSError, ValueError):
-                # A new season's file may not exist yet in July and August.
-                if season == now and today.month in (7, 8):
+                if season == now and today.month in SUMMER:
                     continue
                 raise
-    fetch(base + "fixtures.csv", raw / "fixtures.csv")
+    fetch.save(base + "fixtures.csv", raw / "fixtures.csv", is_results)
     cups.download(raw / "cups")
 
 
@@ -147,11 +98,6 @@ def parse_date(text):
     return dt.date(year, month, day)
 
 
-def team(name):
-    name = name.strip()
-    return ALIASES.get(name, name)
-
-
 def season_size(div, teams):
     """Matches in a full season. Scotland's clubs have met three or four times."""
     if div == "SC0":
@@ -159,8 +105,16 @@ def season_size(div, teams):
     return teams * (teams - 1)
 
 
+def read_season(path):
+    return [Match(parse_date(row["Date"]), team(row["HomeTeam"]), team(row["AwayTeam"]),
+                  int(row["FTHG"]), int(row["FTAG"])) for row in read_rows(path)]
+
+
 def load(raw, today):
-    """Return (matches sorted by date, {team: current division}, {team: country})."""
+    """Return (matches sorted by date, {team: current division}, {team: country}).
+
+    Raises ValueError listing every missing file, short season and club found in two countries.
+    """
     matches, current, countries, problems = [], {}, {}, []
     now = season_of(today)
     for div, (country, _, first) in DIVISIONS.items():
@@ -169,31 +123,27 @@ def load(raw, today):
             problems.append(f"no files for {div}")
             continue
         latest = max(present)
-        if latest < now and today.month not in (7, 8):
+        if latest < now and today.month not in SUMMER:
             problems.append(f"missing file {file_name(div, now)}")
         for season in range(first, latest + 1):
             path = raw / file_name(div, season)
-            if not path.exists():
+            if season not in present:
                 problems.append(f"missing file {path.name}")
                 continue
-            found, teams = 0, set()
-            for row in read_rows(path):
-                home, away = team(row["HomeTeam"]), team(row["AwayTeam"])
-                matches.append((parse_date(row["Date"]), home, away, int(row["FTHG"]), int(row["FTAG"])))
-                teams |= {home, away}
-                found += 1
+            played = read_season(path)
+            matches += played
+            teams = {name for match in played for name in (match.home, match.away)}
             for name in teams:
                 if countries.setdefault(name, country) != country:
                     problems.append(f"{name} appears in both {countries[name]} and {country}")
             if season == latest:
-                current.update({name: div for name in teams})
+                current.update(dict.fromkeys(teams, div))
             finished = season < latest and (div, season) not in SHORT_SEASONS
-            if finished and found != season_size(div, len(teams)):
-                problems.append(f"{path.name}: {found} matches for {len(teams)} teams")
+            if finished and len(played) != season_size(div, len(teams)):
+                problems.append(f"{path.name}: {len(played)} matches for {len(teams)} teams")
     if problems:
         raise ValueError("results are incomplete:\n" + "\n".join(problems))
-    matches.sort()
-    return matches, current, countries
+    return sorted(matches), current, countries
 
 
 def winless_runs(meetings):
@@ -218,32 +168,37 @@ def winless_runs(meetings):
                    "losses": len(run) - draws, "last_win": last_win}
 
 
-def summarise(matches, names=None):
-    """Runs for every (team, opponent), for all meetings, home only and away only.
+def current_row(run):
+    win = run["last_win"]
+    return [run["length"], run["since"].isoformat(), run["draws"], run["losses"],
+            [win[0].isoformat(), win[1], win[2]] if win else None]
 
-    A cup match has a sixth value: True on neutral ground, which counts as neither home nor away.
+
+def summarise(matches, names=None):
+    """Runs for every (club, opponent), for all meetings, home only and away only.
+
+    A match on neutral ground counts as neither home nor away.
     """
-    pairs = {}
-    for day, home, away, hg, ag, *neutral in matches:
-        at_home, at_away = (None, None) if any(neutral) else (True, False)
-        pairs.setdefault((home, away), []).append((day, hg, ag, at_home))
-        pairs.setdefault((away, home), []).append((day, ag, hg, at_away))
-    names = names or sorted({name for pair in pairs for name in pair})
+    pairs = {}  # (club, opponent) -> view -> meetings
+    for day, home, away, home_goals, away_goals, neutral in matches:
+        for club, opponent, venue, meeting in (
+                (home, away, "home", (day, home_goals, away_goals)),
+                (away, home, "away", (day, away_goals, home_goals))):
+            meetings = pairs.setdefault((club, opponent), {"all": [], "home": [], "away": []})
+            meetings["all"].append(meeting)
+            if not neutral:
+                meetings[venue].append(meeting)
+    names = names or sorted({club for club, _ in pairs})
     index = {name: number for number, name in enumerate(names)}
-    views = {}
-    for view, keep in (("all", (True, False, None)), ("home", (True,)), ("away", (False,))):
-        current, past = [], []
-        for (a, b), meetings in sorted(pairs.items()):
-            ended, running = winless_runs([m[:3] for m in meetings if m[3] in keep])
-            for length, first, won in ended:
-                if length >= STORE_FROM:
-                    past.append([index[a], index[b], length, first.isoformat(), won.isoformat()])
+    views = {view: {"current": [], "past": []} for view in ("all", "home", "away")}
+    for (club, opponent), by_view in sorted(pairs.items()):
+        pair = [index[club], index[opponent]]
+        for view, meetings in by_view.items():
+            ended, running = winless_runs(meetings)
+            views[view]["past"] += [pair + [length, first.isoformat(), won.isoformat()]
+                                    for length, first, won in ended if length >= STORE_FROM]
             if running and running["length"] >= STORE_FROM:
-                win = running["last_win"]
-                current.append([index[a], index[b], running["length"], running["since"].isoformat(),
-                                running["draws"], running["losses"],
-                                [win[0].isoformat(), win[1], win[2]] if win else None])
-        views[view] = {"current": current, "past": past}
+                views[view]["current"].append(pair + current_row(running))
     return names, views
 
 
@@ -271,14 +226,16 @@ def build(raw, out, today):
     matches, current, countries = load(raw, today)
     names, views = summarise(matches)
     english = {name for name in names if countries[name] == "England"}
-    league = [match for match in matches if match[1] in english]
-    _, with_cups = summarise(sorted(league + cups.load(raw / "cups", english)), names)
+    league = [match for match in matches if match.home in english]
+    _, with_cups = summarise(sorted(league + [Match(*tie) for tie in cups.load(raw / "cups", english)]), names)
     data = {
         "built": today.isoformat(),
-        "resultsTo": matches[-1][0].isoformat(),
+        "resultsTo": matches[-1].day.isoformat(),
         "matches": len(matches),
+        "firstSeason": FIRST_SEASON,
+        "shortestRun": STORE_FROM,
         "divisions": {code: [country, league] for code, (country, league, _) in DIVISIONS.items()},
-        "teams": [[DISPLAY.get(name, name), current.get(name), countries[name]] for name in names],
+        "teams": [[display(name), current.get(name), countries[name]] for name in names],
         "views": views,
         "cupsUntil": cups.UNTIL,
         "cupViews": with_cups,  # England only: league and cup matches together

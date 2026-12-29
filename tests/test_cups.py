@@ -51,8 +51,8 @@ class Cups(unittest.TestCase):
             (1999, D(2000, 2, 27), "Everton", "Reading", 0, 1, True)])
 
     def test_neutral_ground_is_neither_home_nor_away(self):
-        matches = [(D(2000 + n, 1, 1), "A", "B", 0, 0) for n in range(3)]
-        matches.append((D(2004, 5, 1), "A", "B", 1, 0, True))
+        matches = [build.Match(D(2000 + n, 1, 1), "A", "B", 0, 0) for n in range(3)]
+        matches.append(build.Match(D(2004, 5, 1), "A", "B", 1, 0, neutral=True))
         names, views = build.summarise(matches)
         a_b = [names.index("A"), names.index("B")]
         self.assertFalse([r for r in views["all"]["current"] if r[:2] == a_b])

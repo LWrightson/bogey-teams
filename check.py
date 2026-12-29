@@ -11,6 +11,7 @@ import pathlib
 import sys
 
 import build
+from clubs import team
 
 
 def key(day, home, away):
@@ -22,11 +23,12 @@ def main(path):
     with open(path, encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
             if row["Division"] in build.DIVISIONS:
-                match = key(dt.date.fromisoformat(row["MatchDate"]), build.team(row["HomeTeam"]), build.team(row["AwayTeam"]))
+                match = key(dt.date.fromisoformat(row["MatchDate"]), team(row["HomeTeam"]), team(row["AwayTeam"]))
                 other[match] = (int(float(row["FTHome"])), int(float(row["FTAway"])))
     matches, _, _ = build.load(build.ROOT / "raw", dt.date.today())
     start, end = min(m[0] for m in other), max(m[0] for m in other)
-    ours = {key(d, h, a): (hg, ag) for d, h, a, hg, ag in matches if start <= d <= end}
+    ours = {key(m.day, m.home, m.away): (m.home_goals, m.away_goals)
+            for m in matches if start <= m.day <= end}
     both = ours.keys() & other.keys()
     different = sorted(k for k in both if ours[k] != other[k])
     print(f"{start} to {end}: {len(both)} matches in both, {len(different)} with different scores, "
