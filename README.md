@@ -1,4 +1,24 @@
 # bogey-teams
 A visualisation of footballs biggest bogey teams
 
+So far: England's top four tiers, league matches only. See [SPEC.md](SPEC.md).
+
+## Build
+
+Needs Python 3, nothing else.
+
+```bash
+python3 build.py --download
+```
+
+Then open `site/index.html`. Result files go in `raw/` and the summary in `site/data.js`; neither is committed.
+
+Read "Reuse terms" in [DATA-CHECK.md](DATA-CHECK.md) before downloading or publishing.
+
+## Test
+
+```bash
+python3 -m unittest discover tests
+```
+
 Data sources and credits: [SOURCES.md](SOURCES.md)
