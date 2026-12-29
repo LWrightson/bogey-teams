@@ -26,6 +26,8 @@ The site is public: anyone with the link can see it.
 
 The menu is built from `SECTIONS` in `site/app.js`. Write a view, then add an entry with its address, heading, intro and the filters it uses. It does not have to be about bogey teams.
 
+Badge colours are in `site/colours.js`. A club missing from that list gets a plain badge, so add new clubs there.
+
 ## Test
 
 ```bash

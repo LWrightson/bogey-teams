@@ -41,7 +41,19 @@ function lastWinText(row) {
     : `No win on record (first met ${date(row[3])})`;
 }
 
-const badge = (i, big) => el('span', { className: big ? 'badge big' : 'badge', ariaHidden: 'true', textContent: initials(name(i)) });
+const COLOURS = new Map(Object.values(CLUB_COLOURS).flatMap(groups => Object.entries(groups)
+  .flatMap(([pair, clubs]) => clubs.split('|').map(club => [club, pair.split('/').map(c => PAINT[c])]))));
+// Black or white, whichever reads better on the colour.
+function ink(hex) {
+  const [r, g, b] = [1, 3, 5].map(at => (parseInt(hex.slice(at, at + 2), 16) / 255) ** 2.2);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#0b0d0c' : '#ffffff';
+}
+function badge(i, big) {
+  const node = el('span', { className: big ? 'badge big' : 'badge', ariaHidden: 'true', textContent: initials(name(i)) });
+  const [fill, ring] = COLOURS.get(name(i)) || [];
+  if (fill) Object.assign(node.style, { background: fill, borderColor: ring, color: ink(fill) });
+  return node;
+}
 const initials = text => {
   const words = text.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean);
   return (words.length > 1 ? words.slice(0, 3).map(w => w[0]).join('') : text.slice(0, 2)).toUpperCase();
@@ -203,17 +215,18 @@ function comingView(s) {
   ].filter(n => n[0]).map(([r, a, b, where]) => el('div', {
     className: 'note', textContent: `${name(a)}: no win in ${r[2]}${where} against ${name(b)}. ${lastWinText(r)}.`,
   }));
-  const card = f => {
-    const found = notes(f);
-    return el('li', { className: found.length ? 'row fixture bogey' : 'row fixture' },
+  const bogeys = fixtures.map(f => [f, notes(f)]).filter(([, found]) => found.length);
+  const card = ([f, found]) => el('li', { className: 'row fixture' },
       el('div', { className: 'quiet', textContent: `${date(f[0])} ${f[1]} · ${D.divisions[f[2]].join(' ')}` }),
       ...[f[3], f[4]].map((i, n) => el('div', { className: 'club' }, badge(i),
         el('div', {}, n ? el('span', { className: 'sr', textContent: 'v ' }) : null, teamLink(i)))),
-      ...(found.length ? found : [el('div', { className: 'quiet', textContent: 'No bogey run.' })]));
-  };
-  const cards = list(fixtures, card, 'No upcoming fixtures in the last update. Run the update again to get the next few days.');
-  if (fixtures.length) cards.className = 'fixtures';
-  return [panel('Next few days', el('span', { className: 'quiet', textContent: 'Home team first' }), cards)];
+      ...found);
+  const cards = list(bogeys, card, fixtures.length
+    ? 'No team meets a bogey team in the next few days with these filters.'
+    : 'No upcoming fixtures in the last update. Run the update again to get the next few days.');
+  if (bogeys.length) cards.className = 'fixtures';
+  const count = `${bogeys.length} of ${fixtures.length} fixtures, home team first`;
+  return [panel('Next few days', bogeys.length ? el('span', { className: 'quiet', textContent: count }) : null, cards)];
 }
 
 // The site's sections, in menu order. To add one: write a view that takes the settings and returns
@@ -223,7 +236,7 @@ const SECTIONS = [
     intro: 'England’s top four tiers, Germany’s top two and the top divisions of Scotland, France, the Netherlands, Italy and Spain. League matches only unless you include England’s cups, since 1993 (Scotland since 1994).',
     filters: ['team', 'league', 'venue', 'minimum', 'sort', 'rivals', 'cups'], view: tableView },
   { id: 'coming', label: 'Coming up', title: 'Who meets their bogey team next?',
-    intro: 'Fixtures from the last update, with any run a team takes into the match.',
+    intro: 'Fixtures in the next few days where a team faces a side it can’t beat, overall or at that venue.',
     filters: ['league', 'minimum', 'cups'], view: comingView },
 ];
 const TEAM_FILTERS = ['team', 'venue', 'minimum', 'sort', 'rivals', 'cups'];
