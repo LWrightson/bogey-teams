@@ -6,16 +6,18 @@
 
 ## MVP scope
 
-- Leagues: the top tier in France, Scotland, Netherlands, Italy and Spain; England’s top four tiers.
+- Leagues: the top tier in France, Scotland, Netherlands, Italy and Spain; England’s top four tiers; Germany’s top two.
 - All pairings ranked by winless matches or time, with the **last win date** prominent.
 - Filters: league, venue, minimum, current rivals.
 - Team page (current and past bogeys, longest gaps), “coming up” fixtures, updates run by hand.
 
-**Not in v1:** domestic cups, play-offs and European ties (see DATA-CHECK.md), other lower divisions, live scores, accounts, app. **Later:** a European table with cross-country pairs (5+ meetings).
+**Added after v1:** an “Include England’s cups” switch, off by default: FA Cup and League Cup, 1993-94 to May 2025. England only, because no usable source covers the other countries (see SOURCES.md).
+
+**Not in v1:** other domestic cups, play-offs and European ties (see DATA-CHECK.md), other lower divisions, live scores, accounts, app. **Later:** a European table with cross-country pairs (5+ meetings).
 
 ## Acceptance criteria
 
-1. All six leagues load, one name per team.
+1. All seven countries load, one name per team.
 2. Five pairings I choose match an independent source.
 3. Filters and team pages give correct results.
 4. The main table shows each last win date, if any.

@@ -213,6 +213,14 @@ Access does not mean we may reuse what is there.
 
 Its MIT licence covers what its author can grant. It does not clearly override football-data's terms, so the permission question is unchanged.
 
+## Added later: Germany
+
+Checked 29 December 2026, same source (football-data.co.uk).
+
+- Bundesliga and 2. Bundesliga, both from 1993-94: 20,540 matches so far. Every finished season is complete.
+- Against Club Football Match Data, 15,331 matches are in both and one differs: Union Berlin v Bochum, 14 December 2024. It finished 1-1 and was later awarded 2-0 to Bochum. We use the awarded result, as football-data does.
+- VfB Leipzig (1990s) and RB Leipzig are different clubs and are kept apart.
+
 ## Still open
 
 1. Should the two GitHub collections be checked before cups are revisited? This session was not permitted to open them.

@@ -1,7 +1,7 @@
 # bogey-teams
 A visualisation of footballs biggest bogey teams
 
-England's top four tiers and the top divisions of Scotland, France, the Netherlands, Italy and Spain. League matches only. See [SPEC.md](SPEC.md).
+England's top four tiers, Germany's top two and the top divisions of Scotland, France, the Netherlands, Italy and Spain. League matches, with a switch (off by default) that adds England's FA Cup and League Cup to May 2025. See [SPEC.md](SPEC.md).
 
 ## Build
 
@@ -21,6 +21,12 @@ Read "Reuse terms" in [DATA-CHECK.md](DATA-CHECK.md) before downloading or publi
 2. Each time you want fresh results: Actions > **Update and publish** > Run workflow.
 
 The site is public: anyone with the link can see it.
+
+## Add a section
+
+The menu is built from `SECTIONS` in `site/app.js`. Write a view, then add an entry with its address, heading, intro and the filters it uses. It does not have to be about bogey teams.
+
+Badge colours are in `site/colours.js`. A club missing from that list gets a plain badge, so add new clubs there.
 
 ## Test
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn football-data.co.uk result files into site/data.js (six countries, see DIVISIONS).
+"""Turn football-data.co.uk result files into site/data.js (seven countries, see DIVISIONS).
 
     python3 build.py --download   fetch new files into raw/, then build
     python3 build.py              build from the files already in raw/
@@ -11,6 +11,8 @@ import json
 import pathlib
 import sys
 import urllib.request
+
+import cups
 
 ROOT = pathlib.Path(__file__).parent
 BASE = "https://football-data.co.uk/"
@@ -25,6 +27,8 @@ DIVISIONS = {
     "N1": ("Netherlands", "Eredivisie", 1993),
     "I1": ("Italy", "Serie A", 1993),
     "SP1": ("Spain", "La Liga", 1993),
+    "D1": ("Germany", "Bundesliga", 1993),
+    "D2": ("Germany", "2. Bundesliga", 1993),
 }
 FIRST_SEASON = min(first for _, _, first in DIVISIONS.values())
 STORE_FROM = 3  # shortest run kept; the page's "minimum" filter cannot go below this
@@ -34,6 +38,12 @@ ALIASES = {  # other spelling in the results files -> usual spelling in them
     "Roda": "Roda JC",
     "Sparta": "Sparta Rotterdam",
     "Villareal": "Villarreal",
+    "Dusseldorf": "Fortuna Dusseldorf",
+    "FSV Frankfurt": "Frankfurt FSV",
+    "M'Gladbach": "M'gladbach",
+    "MGladbach": "M'gladbach",
+    "Preußen Münster": "Preussen Munster",
+    "RW Essen": "Essen",
 }
 DISPLAY = {  # shorthand in the results files -> name shown on the site
     "Bristol Rvs": "Bristol Rovers",
@@ -57,6 +67,27 @@ DISPLAY = {  # shorthand in the results files -> name shown on the site
     "Sociedad": "Real Sociedad",
     "Sp Gijon": "Sporting Gijón",
     "Vallecano": "Rayo Vallecano",
+    "CZ Jena": "Carl Zeiss Jena",
+    "Ein Frankfurt": "Eintracht Frankfurt",
+    "Ein Trier": "Eintracht Trier",
+    "Essen": "Rot-Weiss Essen",
+    "F Koln": "Fortuna Köln",
+    "FC Koln": "Köln",
+    "Fortuna Dusseldorf": "Fortuna Düsseldorf",
+    "Frankfurt FSV": "FSV Frankfurt",
+    "Greuther Furth": "Greuther Fürth",
+    "Gutersloh": "Gütersloh",
+    "Leipzig": "VfB Leipzig",
+    "Lubeck": "Lübeck",
+    "M'gladbach": "Borussia Mönchengladbach",
+    "Munich 1860": "1860 Munich",
+    "Nurnberg": "Nürnberg",
+    "Osnabruck": "Osnabrück",
+    "Preussen Munster": "Preußen Münster",
+    "Saarbrucken": "Saarbrücken",
+    "Stuttgarter K": "Stuttgarter Kickers",
+    "TB Berlin": "Tennis Borussia Berlin",
+    "Wurzburger Kickers": "Würzburger Kickers",
 }
 
 
@@ -95,6 +126,7 @@ def download(raw, today, base=BASE):
                     continue
                 raise
     fetch(base + "fixtures.csv", raw / "fixtures.csv")
+    cups.download(raw / "cups")
 
 
 def read_rows(path):
@@ -186,16 +218,20 @@ def winless_runs(meetings):
                    "losses": len(run) - draws, "last_win": last_win}
 
 
-def summarise(matches):
-    """Runs for every (team, opponent), for all meetings, home only and away only."""
+def summarise(matches, names=None):
+    """Runs for every (team, opponent), for all meetings, home only and away only.
+
+    A cup match has a sixth value: True on neutral ground, which counts as neither home nor away.
+    """
     pairs = {}
-    for day, home, away, hg, ag in matches:
-        pairs.setdefault((home, away), []).append((day, hg, ag, True))
-        pairs.setdefault((away, home), []).append((day, ag, hg, False))
-    names = sorted({name for pair in pairs for name in pair})
+    for day, home, away, hg, ag, *neutral in matches:
+        at_home, at_away = (None, None) if any(neutral) else (True, False)
+        pairs.setdefault((home, away), []).append((day, hg, ag, at_home))
+        pairs.setdefault((away, home), []).append((day, ag, hg, at_away))
+    names = names or sorted({name for pair in pairs for name in pair})
     index = {name: number for number, name in enumerate(names)}
     views = {}
-    for view, keep in (("all", (True, False)), ("home", (True,)), ("away", (False,))):
+    for view, keep in (("all", (True, False, None)), ("home", (True,)), ("away", (False,))):
         current, past = [], []
         for (a, b), meetings in sorted(pairs.items()):
             ended, running = winless_runs([m[:3] for m in meetings if m[3] in keep])
@@ -234,6 +270,9 @@ def load_fixtures(path, names, today):
 def build(raw, out, today):
     matches, current, countries = load(raw, today)
     names, views = summarise(matches)
+    english = {name for name in names if countries[name] == "England"}
+    league = [match for match in matches if match[1] in english]
+    _, with_cups = summarise(sorted(league + cups.load(raw / "cups", english)), names)
     data = {
         "built": today.isoformat(),
         "resultsTo": matches[-1][0].isoformat(),
@@ -241,6 +280,8 @@ def build(raw, out, today):
         "divisions": {code: [country, league] for code, (country, league, _) in DIVISIONS.items()},
         "teams": [[DISPLAY.get(name, name), current.get(name), countries[name]] for name in names],
         "views": views,
+        "cupsUntil": cups.UNTIL,
+        "cupViews": with_cups,  # England only: league and cup matches together
         "fixtures": load_fixtures(raw / "fixtures.csv", names, today),
     }
     out.write_text("window.DATA=" + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")
